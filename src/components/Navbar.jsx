@@ -26,7 +26,6 @@ export default function Navbar() {
 
     loadUser();
 
-    // Scroll only affects Home
     const handleScroll = () => {
       if (isHome) setScrolled(window.scrollY > 20);
     };
@@ -55,35 +54,36 @@ export default function Navbar() {
     navigate("/login");
   };
 
-  // Navbar background logic
   const navbarClasses = isHome
     ? scrolled
       ? "bg-black/80 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.2)] border-b border-[#62ff1f]/30 h-16"
       : "bg-transparent backdrop-blur-none border-b-0 h-20"
     : "bg-black/80 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.2)] border-b border-[#62ff1f]/30 h-16";
 
-  // Smooth shrinking logo sizes
   const logoHeight = isHome
     ? scrolled
-      ? 80 // 14rem -> Tailwind h-14
-      : 120 // 28rem -> Tailwind h-28
+      ? 80
+      : 120
     : 80;
 
   return (
     <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${navbarClasses}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-full flex-wrap">
+        
+        {/* FIXED: removed flex-wrap */}
+        <div className="flex items-center justify-between h-full">
+
           {/* Logo */}
           <Link to="/" className="flex items-center">
             <img
               src={scrolled || !isHome ? "/logo-light.png" : "/logo-dark.png"}
               alt="Renora"
-              style={{ height: `${logoHeight}px` }}
-              className="w-auto object-contain transition-all duration-500 hover:scale-110 "
+              style={{ height: `${logoHeight}px`, maxHeight: "120px" }}  // FIXED mobile overflow
+              className="w-auto object-contain transition-all duration-500 hover:scale-110"
             />
           </Link>
 
-          {/* Desktop Nav Links */}
+          {/* Desktop Nav */}
           <div className="hidden md:flex space-x-8 lg:space-x-10 font-medium">
             {["Home", "Shop", "About", "Contact"].map((item) => (
               <Link
@@ -101,8 +101,9 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* Right Side Buttons */}
-          <div className="flex items-center space-x-4 sm:space-x-5">
+          {/* Desktop Right */}
+          <div className="hidden md:flex items-center space-x-4 sm:space-x-5">
+
             {/* Wishlist */}
             <Link
               to="/wishlist"
@@ -145,12 +146,12 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* Login/Profile Buttons */}
+            {/* Login/Profile */}
             {!user ? (
               <>
                 <Link
                   to="/login"
-                  className={`relative font-medium hidden sm:block group transition-all duration-300 ${
+                  className={`relative font-medium group transition-all duration-300 ${
                     scrolled || !isHome
                       ? "text-white hover:text-[#62ff1f]"
                       : "text-gray-100 hover:text-[#62ff1f]"
@@ -162,7 +163,7 @@ export default function Navbar() {
 
                 <Link
                   to="/signup"
-                  className="hidden sm:block relative px-3 py-1 bg-gradient-to-r from-[#62ff1f] to-[#a8ff78] rounded-full font-semibold text-black hover:shadow-[0_0_20px_#62ff1f] transition-all duration-300 hover:scale-105"
+                  className="relative px-3 py-1 bg-gradient-to-r from-[#62ff1f] to-[#a8ff78] rounded-full font-semibold text-black hover:shadow-[0_0_20px_#62ff1f] transition-all duration-300 hover:scale-105"
                 >
                   Sign Up
                 </Link>
@@ -176,11 +177,7 @@ export default function Navbar() {
                   }`}
                 >
                   {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt="avatar"
-                      className="w-full h-full object-cover"
-                    />
+                    <img src={user.avatar} alt="avatar" className="w-full h-full object-cover" />
                   ) : (
                     <span
                       className={`uppercase font-semibold text-sm ${
@@ -193,27 +190,27 @@ export default function Navbar() {
                 </button>
 
                 {dropdown && (
-                  <div className="absolute right-0 mt-3 w-44 bg-white/95 backdrop-blur-lg border border-[#62ff1f]/40 rounded-xl shadow-xl py-2 animate-[fadeIn_0.25s_ease-in-out]">
+                  <div className="absolute right-0 mt-3 w-44 bg-white/95 backdrop-blur-lg border border-[#62ff1f]/40 rounded-xl shadow-xl py-2">
                     <div className="px-4 py-2 text-sm text-gray-700 font-semibold border-b border-[#62ff1f]/20">
                       Hi, {user.name || "User"} 👋
                     </div>
                     <Link
                       to="/profile"
-                      className="block px-4 py-2 text-sm text-gray-800 hover:text-[#62ff1f] hover:bg-[#62ff1f]/10 font-medium transition-all duration-300"
+                      className="block px-4 py-2 text-sm text-gray-800 hover:text-[#62ff1f] hover:bg-[#62ff1f]/10"
                       onClick={() => setDropdown(false)}
                     >
                       Profile
                     </Link>
                     <Link
                       to="/orders"
-                      className="block px-4 py-2 text-sm text-gray-800 hover:text-[#62ff1f] hover:bg-[#62ff1f]/10 font-medium transition-all duration-300"
+                      className="block px-4 py-2 text-sm text-gray-800 hover:text-[#62ff1f] hover:bg-[#62ff1f]/10"
                       onClick={() => setDropdown(false)}
                     >
                       My Orders
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-100 font-medium transition-all duration-300"
+                      className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-100"
                     >
                       Logout
                     </button>
@@ -221,57 +218,76 @@ export default function Navbar() {
                 )}
               </div>
             )}
-
-            {/* Mobile Menu */}
-            <button
-              className={`md:hidden ml-2 transition-all duration-300 ${
-                scrolled || !isHome ? "text-white" : "text-gray-100"
-              }`}
-              onClick={() => setOpen(!open)}
-              aria-label="Toggle menu"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-7 w-7"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                {open ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M4 8h16M4 16h16"
-                  />
-                )}
-              </svg>
-            </button>
           </div>
+
+
         </div>
       </div>
 
+      {/* Bottom Instagram-Style Navbar */}
+      <div className="md:hidden fixed bottom-0 left-0 w-full bg-black/90 backdrop-blur-xl border-t border-[#62ff1f]/30 z-50">
+        <div className="flex justify-between items-center px-6 py-3">
+
+          <Link to="/" className="flex flex-col items-center text-white">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2"
+              viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round"
+                d="M3 9.75L12 4l9 5.75V20a2 2 0 01-2 2h-5v-7H10v7H5a2 2 0 01-2-2V9.75z" />
+            </svg>
+          </Link>
+
+          <Link to="/cart" className="relative flex flex-col items-center text-white">
+            <ShoppingCart className="w-6 h-6" />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 right-0 bg-[#62ff1f] text-black text-[10px] font-bold px-1 rounded-full">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+
+          <Link to="/" className="flex items-center justify-center">
+            <img src="/logo-light.png" className="h-9 w-auto object-contain" />
+          </Link>
+
+          <Link to="/wishlist" className="relative flex flex-col items-center text-white">
+            <Heart className="w-6 h-6" />
+            {wishlist.length > 0 && (
+              <span className="absolute -top-1 right-0 bg-red-500 text-white text-[10px] font-bold px-1 rounded-full">
+                {wishlist.length}
+              </span>
+            )}
+          </Link>
+
+          <button onClick={() => setOpen(!open)} className="text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-7 h-7"
+              viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2">
+              {open ? (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round"
+                  d="M4 8h16M4 16h16"/>
+              )}
+            </svg>
+          </button>
+
+        </div>
+      </div>
+
+      {/* Mobile Dropdown */}
       {open && (
         <div
-          className={`md:hidden border-t border-[#62ff1f]/30 bg-white shadow-lg transition-all duration-500 ${
+          className={`md:hidden border-t border-[#62ff1f]/30 shadow-lg transition-all duration-500 ${
             scrolled || !isHome ? "bg-black/90" : "bg-white/90"
           }`}
         >
-          <div className="px-6 pt-4 pb-6 space-y-3 animate-[fadeIn_0.25s_ease-in-out]">
+          <div className="px-6 pt-4 pb-6 space-y-3">
             {["Home", "Shop", "About", "Contact"].map((item) => (
               <Link
                 key={item}
                 to={item === "Home" ? "/" : `/${item.toLowerCase()}`}
-                className={`block px-2 py-2 font-medium hover:text-[#62ff1f] hover:pl-3 transition-all duration-300 ${
+                className={`block px-2 py-2 font-medium ${
                   scrolled || !isHome ? "text-black" : "text-gray-800"
-                }`}
+                } hover:text-[#62ff1f]`}
                 onClick={() => setOpen(false)}
               >
                 {item}
@@ -283,14 +299,14 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   onClick={() => setOpen(false)}
-                  className="block text-gray-800 hover:text-[#62ff1f] font-medium"
+                  className="block text-gray-800 hover:text-[#62ff1f]"
                 >
                   Login
                 </Link>
                 <Link
                   to="/signup"
                   onClick={() => setOpen(false)}
-                  className="block text-gray-800 hover:text-[#62ff1f] font-medium"
+                  className="block text-gray-800 hover:text-[#62ff1f]"
                 >
                   Sign Up
                 </Link>
@@ -300,14 +316,14 @@ export default function Navbar() {
                 <Link
                   to="/profile"
                   onClick={() => setOpen(false)}
-                  className="block text-gray-800 hover:text-[#62ff1f] font-medium"
+                  className="block text-gray-800 hover:text-[#62ff1f]"
                 >
                   Profile
                 </Link>
                 <Link
                   to="/orders"
                   onClick={() => setOpen(false)}
-                  className="block text-gray-800 hover:text-[#62ff1f] font-medium"
+                  className="block text-gray-800 hover:text-[#62ff1f]"
                 >
                   My Orders
                 </Link>
@@ -316,7 +332,7 @@ export default function Navbar() {
                     handleLogout();
                     setOpen(false);
                   }}
-                  className="block text-left w-full text-gray-800 hover:text-red-500 font-medium"
+                  className="block w-full text-left text-gray-800 hover:text-red-500"
                 >
                   Logout
                 </button>
@@ -325,6 +341,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
+
     </nav>
   );
 }
