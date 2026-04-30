@@ -2,56 +2,75 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { FaFacebookF, FaGoogle } from "react-icons/fa";
+import axios from "axios";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const navigate = useNavigate();
   const tShirtRef = useRef(null);
   const [particles, setParticles] = useState([]);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (email && password) {
-      const user = { name: "Renora Member", email };
+    setError("");
+
+    if (!email || !password) {
+      setError("Please fill all fields");
+      return;
+    }
+
+    try {
+      const response = await axios.post("http://127.0.0.1:8000/api/login", {
+        email: email,
+        password: password,
+      });
+
+      const user = response.data.user;
+      const token = response.data.token;
+
       localStorage.setItem("renoraUser", JSON.stringify(user));
-      navigate("/profile");
-    } else {
-      alert("Please fill all fields");
+      localStorage.setItem("renoraToken", token);
+
+      window.location.href = "/profile";
+    } catch (error) {
+      console.error("Login error:", error);
+      setError("Login failed. Check email or password.");
     }
   };
 
   const handleFacebookLogin = () => alert("Facebook login coming soon!");
   const handleGoogleLogin = () => alert("Google login coming soon!");
 
-  // Particle effect on mouse move / touch move
   useEffect(() => {
     const handleMove = (e) => {
       const x = e.clientX || (e.touches && e.touches[0].clientX);
       const y = e.clientY || (e.touches && e.touches[0].clientY);
-      setParticles((prev) => [...prev, { id: Date.now(), x, y, life: 0 }]);
+      setParticles((prev) => [...prev, { id: Date.now() + Math.random(), x, y, life: 0 }]);
     };
+
     window.addEventListener("mousemove", handleMove);
     window.addEventListener("touchmove", handleMove);
+
     return () => {
       window.removeEventListener("mousemove", handleMove);
       window.removeEventListener("touchmove", handleMove);
     };
   }, []);
 
-  // Animate and remove old particles
   useEffect(() => {
     const interval = setInterval(() => {
       setParticles((prev) =>
         prev.map((p) => ({ ...p, life: p.life + 1 })).filter((p) => p.life < 20)
       );
     }, 50);
+
     return () => clearInterval(interval);
   }, []);
 
   return (
     <div className="flex flex-col md:flex-row w-full h-screen bg-gray-50 overflow-hidden relative">
-      {/* Particles */}
       {particles.map((p) => (
         <motion.div
           key={p.id}
@@ -63,7 +82,6 @@ export default function Login() {
         />
       ))}
 
-      {/* Left: Interactive 3D T-shirt */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-4 md:p-12">
         <motion.img
           ref={tShirtRef}
@@ -83,7 +101,6 @@ export default function Login() {
         />
       </div>
 
-      {/* Right: Login card */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-4 md:p-12">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -95,9 +112,17 @@ export default function Login() {
             LOGIN <span className="text-gray-500">TO RENORA</span>
           </h1>
 
+          {error && (
+            <div className="mb-4 rounded-xl bg-red-100 text-red-700 px-4 py-3 text-sm">
+              {error}
+            </div>
+          )}
+
           <form onSubmit={handleLogin} className="space-y-4 sm:space-y-5">
             <div>
-              <label className="block text-sm sm:text-base text-gray-700 mb-1 sm:mb-2">Email</label>
+              <label className="block text-sm sm:text-base text-gray-700 mb-1 sm:mb-2">
+                Email
+              </label>
               <input
                 type="email"
                 placeholder="you@example.com"
@@ -108,7 +133,9 @@ export default function Login() {
             </div>
 
             <div>
-              <label className="block text-sm sm:text-base text-gray-700 mb-1 sm:mb-2">Password</label>
+              <label className="block text-sm sm:text-base text-gray-700 mb-1 sm:mb-2">
+                Password
+              </label>
               <input
                 type="password"
                 placeholder="••••••••"
@@ -128,14 +155,12 @@ export default function Login() {
             </motion.button>
           </form>
 
-          {/* OR Divider */}
           <div className="flex items-center my-4">
             <hr className="flex-grow border-gray-300/50" />
             <span className="mx-2 text-gray-500 text-sm sm:text-base">OR</span>
             <hr className="flex-grow border-gray-300/50" />
           </div>
 
-          {/* Social icons */}
           <div className="flex justify-center gap-6">
             <motion.button
               whileHover={{ scale: 1.2 }}
@@ -154,10 +179,9 @@ export default function Login() {
             </motion.button>
           </div>
 
-          {/* Signup link */}
           <div className="mt-6 flex justify-center">
             <p className="text-gray-800 text-sm sm:text-base inline-flex items-center">
-              Don’t have an account?{" "}
+              Don’t have an account?
               <span
                 onClick={() => navigate("/signup")}
                 className="ml-1 text-[#62ff1f] font-semibold underline hover:text-green-400 cursor-pointer"

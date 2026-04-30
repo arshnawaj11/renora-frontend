@@ -26,6 +26,7 @@ export default function Wishlist() {
       <h2 className="text-3xl font-bold mb-8 text-center text-gray-900">
         ❤️ Your Wishlist
       </h2>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {wishlist.map((product) => (
           <div
@@ -37,8 +38,19 @@ export default function Wishlist() {
               alt={product.name}
               className="rounded-xl h-56 w-full object-cover mb-4"
             />
+
             <h3 className="font-semibold text-gray-900">{product.name}</h3>
-            <p className="text-gray-700 mb-3">${product.price.toFixed(2)}</p>
+
+            <p className="text-gray-700 mb-2">${product.price.toFixed(2)}</p>
+
+            {product.stock <= 3 ? (
+              <p className="text-sm font-medium text-[#62ff1f] mb-3">
+                ⚡ Only {product.stock} left
+              </p>
+            ) : (
+              <p className="text-sm text-gray-500 mb-3">In stock</p>
+            )}
+
             <div className="flex justify-between items-center">
               <Link
                 to={`/product/${product.id}`}
@@ -46,6 +58,7 @@ export default function Wishlist() {
               >
                 View Product
               </Link>
+
               <button
                 onClick={() => removeFromWishlist(product.id)}
                 className="text-sm text-red-500 hover:text-red-700"

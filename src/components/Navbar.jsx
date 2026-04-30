@@ -11,7 +11,7 @@ export default function Navbar() {
   const [dropdown, setDropdown] = useState(false);
   const dropdownRef = useRef(null);
   const { cartCount } = useContext(CartContext);
-  const { wishlist } = useWishlist();
+  const { wishlist, clearWishlist } = useWishlist();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -49,9 +49,10 @@ export default function Navbar() {
 
   const handleLogout = () => {
     localStorage.removeItem("renoraUser");
+    localStorage.removeItem("renoraToken");
+    clearWishlist();
     setUser(null);
-    window.dispatchEvent(new Event("storage"));
-    navigate("/login");
+    window.location.href = "/login";
   };
 
   const navbarClasses = isHome
@@ -69,21 +70,16 @@ export default function Navbar() {
   return (
     <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${navbarClasses}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8">
-        
-        {/* FIXED: removed flex-wrap */}
         <div className="flex items-center justify-between h-full">
-
-          {/* Logo */}
           <Link to="/" className="flex items-center">
             <img
               src={scrolled || !isHome ? "/logo-light.png" : "/logo-dark.png"}
               alt="Renora"
-              style={{ height: `${logoHeight}px`, maxHeight: "120px" }}  // FIXED mobile overflow
+              style={{ height: `${logoHeight}px`, maxHeight: "120px" }}
               className="w-auto object-contain transition-all duration-500 hover:scale-110"
             />
           </Link>
 
-          {/* Desktop Nav */}
           <div className="hidden md:flex space-x-8 lg:space-x-10 font-medium">
             {["Home", "Shop", "About", "Contact"].map((item) => (
               <Link
@@ -101,10 +97,7 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* Desktop Right */}
           <div className="hidden md:flex items-center space-x-4 sm:space-x-5">
-
-            {/* Wishlist */}
             <Link
               to="/wishlist"
               className={`relative group flex items-center justify-center backdrop-blur-sm p-2 rounded-full hover:bg-[#62ff1f]/10 hover:shadow-[0_0_15px_#62ff1f60] transition-all duration-300 ${
@@ -125,7 +118,6 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* Cart */}
             <Link
               to="/cart"
               className={`relative group flex items-center justify-center backdrop-blur-sm p-2 rounded-full hover:bg-[#62ff1f]/10 hover:shadow-[0_0_15px_#62ff1f60] transition-all duration-300 ${
@@ -146,7 +138,6 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* Login/Profile */}
             {!user ? (
               <>
                 <Link
@@ -219,20 +210,18 @@ export default function Navbar() {
               </div>
             )}
           </div>
-
-
         </div>
       </div>
 
-      {/* Bottom Instagram-Style Navbar */}
       <div className="md:hidden fixed bottom-0 left-0 w-full bg-black/90 backdrop-blur-xl border-t border-[#62ff1f]/30 z-50">
         <div className="flex justify-between items-center px-6 py-3">
-
           <Link to="/" className="flex flex-col items-center text-white">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2"
-              viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round"
-                d="M3 9.75L12 4l9 5.75V20a2 2 0 01-2 2h-5v-7H10v7H5a2 2 0 01-2-2V9.75z" />
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 9.75L12 4l9 5.75V20a2 2 0 01-2 2h-5v-7H10v7H5a2 2 0 01-2-2V9.75z"
+              />
             </svg>
           </Link>
 
@@ -246,7 +235,7 @@ export default function Navbar() {
           </Link>
 
           <Link to="/" className="flex items-center justify-center">
-            <img src="/logo-light.png" className="h-9 w-auto object-contain" />
+            <img src="/logo-light.png" alt="Renora logo" className="h-9 w-auto object-contain" />
           </Link>
 
           <Link to="/wishlist" className="relative flex flex-col items-center text-white">
@@ -259,21 +248,24 @@ export default function Navbar() {
           </Link>
 
           <button onClick={() => setOpen(!open)} className="text-white">
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-7 h-7"
-              viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-7 h-7"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="2"
+            >
               {open ? (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round"
-                  d="M4 8h16M4 16h16"/>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h16M4 16h16" />
               )}
             </svg>
           </button>
-
         </div>
       </div>
 
-      {/* Mobile Dropdown */}
       {open && (
         <div
           className={`md:hidden border-t border-[#62ff1f]/30 shadow-lg transition-all duration-500 ${
@@ -341,7 +333,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-
     </nav>
   );
 }

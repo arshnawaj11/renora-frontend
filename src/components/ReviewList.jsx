@@ -7,12 +7,13 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 export default function ReviewList({ reviews }) {
-  if (reviews.length === 0)
+  if (!reviews || reviews.length === 0) {
     return (
       <p className="text-gray-500 text-center text-sm md:text-base">
         No reviews yet. Be the first to share your thoughts!
       </p>
     );
+  }
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-8">
@@ -33,41 +34,51 @@ export default function ReviewList({ reviews }) {
         }}
         className="pb-10"
       >
-        {reviews.map((review, index) => (
-          <SwiperSlide key={index}>
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              whileHover={{ scale: 1.02, rotateX: 1, rotateY: 1 }}
-              className="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 p-5 h-full flex flex-col justify-between text-center"
-            >
-              {/* ⭐ Rating */}
-              <div className="flex justify-center mb-3">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    size={18}
-                    className={`${
-                      star <= review.rating ? "text-[#62FF1F] fill-[#62FF1F]" : "text-gray-300"
-                    }`}
-                  />
-                ))}
-              </div>
+        {reviews.map((review, index) => {
+          const reviewerName = review.user?.name || "Customer";
 
-              {/* 💬 Comment */}
-              <p className="text-gray-700 italic text-sm sm:text-base leading-relaxed mb-4">
-                “{review.comment}”
-              </p>
+          const reviewDate = review.created_at
+            ? new Date(review.created_at).toLocaleDateString()
+            : "";
 
-              {/* 👤 Name + Date */}
-              <div>
-                <p className="font-semibold text-gray-900">{review.name}</p>
-                <p className="text-xs text-gray-400 mt-1">{review.date}</p>
-              </div>
-            </motion.div>
-          </SwiperSlide>
-        ))}
+          return (
+            <SwiperSlide key={review.id || index}>
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                whileHover={{ scale: 1.02, rotateX: 1, rotateY: 1 }}
+                className="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 p-5 h-full flex flex-col justify-between text-center"
+              >
+                {/* Rating */}
+                <div className="flex justify-center mb-3">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      size={18}
+                      className={`${
+                        star <= review.rating
+                          ? "text-[#62FF1F] fill-[#62FF1F]"
+                          : "text-gray-300"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Comment */}
+                <p className="text-gray-700 italic text-sm sm:text-base leading-relaxed mb-4">
+                  “{review.comment}”
+                </p>
+
+                {/* Name + Date */}
+                <div>
+                  <p className="font-semibold text-gray-900">{reviewerName}</p>
+                  <p className="text-xs text-gray-400 mt-1">{reviewDate}</p>
+                </div>
+              </motion.div>
+            </SwiperSlide>
+          );
+        })}
       </Swiper>
     </div>
   );

@@ -1,21 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Star } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function ReviewForm({ productName, onSubmit }) {
-  const [name, setName] = useState("");
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [comment, setComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  // ✅ Load saved name from localStorage (if available)
-  useEffect(() => {
-    const savedName = localStorage.getItem("reviewerName");
-    if (savedName) setName(savedName);
-  }, []);
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!rating || !comment.trim()) {
@@ -23,24 +17,24 @@ export default function ReviewForm({ productName, onSubmit }) {
       return;
     }
 
-    // ✅ Save the name to localStorage if not already saved
-    if (name && !localStorage.getItem("reviewerName")) {
-      localStorage.setItem("reviewerName", name);
+    try {
+      setSubmitting(true);
+
+      await onSubmit({
+        rating,
+        comment,
+      });
+
+      setRating(0);
+      setComment("");
+
+      toast.success("Thank you for your feedback 💚");
+    } catch (error) {
+      console.error("Review submit failed:", error);
+      toast.error("Failed to submit review");
+    } finally {
+      setSubmitting(false);
     }
-
-    const newReview = {
-      name: name || "Anonymous",
-      rating,
-      comment,
-      date: new Date().toLocaleDateString(),
-    };
-
-    onSubmit(newReview);
-
-    setRating(0);
-    setComment("");
-
-    toast.success("Thank you for your feedback 💚");
   };
 
   return (
@@ -61,34 +55,12 @@ export default function ReviewForm({ productName, onSubmit }) {
         Share Your Review
       </motion.h2>
 
-      {/* ✅ Ask for name only once */}
-      {!localStorage.getItem("reviewerName") && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="mb-4"
-        >
-          <label className="block text-sm font-semibold mb-1 text-gray-700">
-            Your Name
-          </label>
-          <input
-            type="text"
-            placeholder="Enter your name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full px-4 py-2 border rounded-md outline-none focus:border-[#62FF1F] transition-all duration-200"
-            required
-          />
-        </motion.div>
-      )}
-
-      {/* ⭐ Rating */}
+      {/* Rating */}
       <motion.div
         className="flex justify-center mb-5"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.4 }}
+        transition={{ delay: 0.3 }}
       >
         {[1, 2, 3, 4, 5].map((star) => (
           <motion.div
@@ -111,7 +83,7 @@ export default function ReviewForm({ productName, onSubmit }) {
         ))}
       </motion.div>
 
-      {/* 💬 Comment */}
+      {/* Comment */}
       <motion.textarea
         placeholder={`Write your thoughts about ${productName}`}
         value={comment}
@@ -120,11 +92,11 @@ export default function ReviewForm({ productName, onSubmit }) {
         rows="4"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.5 }}
+        transition={{ delay: 0.4 }}
         required
       />
 
-      {/* ✅ Submit Button */}
+      {/* Submit */}
       <motion.button
         whileHover={{
           scale: 1.05,
@@ -132,10 +104,11 @@ export default function ReviewForm({ productName, onSubmit }) {
         }}
         whileTap={{ scale: 0.9 }}
         type="submit"
+        disabled={submitting}
         className="w-full bg-[#62FF1F] text-black font-semibold py-3 rounded-full 
-                   hover:bg-black hover:text-[#62FF1F] transition-all duration-300"
+                   hover:bg-black hover:text-[#62FF1F] transition-all duration-300 disabled:opacity-70"
       >
-        Submit Review
+        {submitting ? "Submitting..." : "Submit Review"}
       </motion.button>
     </motion.form>
   );
